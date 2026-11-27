@@ -23,7 +23,7 @@
 &nbsp;
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 &nbsp;
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](CONTRIBUTING.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](#contributing)
 
 ---
 
@@ -364,7 +364,13 @@ Yes. urlpaste is MIT licensed.
 
 ## Contributing
 
-Issues and PRs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The short version: add a test for any change, and run `pytest -q` before opening a PR.
+Issues and PRs are welcome.
+
+1. Fork the repo and set it up with the [Quick start](#quick-start-install-urlpaste) steps.
+2. Make your change and add a test for it in `tests/`.
+3. Run `pytest -q` and open a PR that says what the change does and why.
+
+Links made by older versions must keep opening, so don't change the payload format without a new format byte. Found a security issue? Please contact the maintainer through their [GitHub profile](https://github.com/lokendra-builds) instead of opening a public issue.
 
 ## License
 

@@ -65,5 +65,6 @@ desktop.ini
 ._*
 
 # --- Local only ---
-CONTRIBUTING.md
+*.md
+!README.md
 .github
