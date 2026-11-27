@@ -37,9 +37,10 @@ PBKDF2_ITERATIONS = 600_000
 # Guards against "zip bombs": a tiny link that inflates to gigabytes.
 MAX_DECODED_BYTES = 20 * 1024 * 1024
 
-DEFAULT_BASE_URL = "https://urlpaste.streamlit.app/"
+# Where links open by default: the app running locally. Pass your own URL once you deploy a copy.
+DEFAULT_BASE_URL = "http://localhost:8501/"
 
-# Query parameter that carries the payload: https://urlpaste.streamlit.app/?n=<payload>
+# Query parameter that carries the payload: https://your-app.example/?n=<payload>
 PARAM = "n"
 
 Kind = Literal["text", "markdown", "file"]

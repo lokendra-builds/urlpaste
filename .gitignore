@@ -62,4 +62,8 @@ htmlcov/
 .DS_Store
 Thumbs.db
 desktop.ini
+._*
+
+# --- Local only ---
+CONTRIBUTING.md
 .github

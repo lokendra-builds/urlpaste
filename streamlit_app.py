@@ -6,6 +6,7 @@ Run locally:  streamlit run streamlit_app.py
 from __future__ import annotations
 
 import base64
+import json
 import mimetypes
 from pathlib import Path
 
@@ -30,8 +31,18 @@ REPO_URL = "https://github.com/lokendra-builds/urlpaste"
 AUTHOR_URL = "https://github.com/lokendra-builds"
 ASSETS = Path(__file__).parent / "assets"
 
+SEO_TITLE = "urlpaste: share notes & files as a link | No-database pastebin"
+SEO_DESCRIPTION = (
+    "Free, open-source pastebin alternative. urlpaste packs your note or file inside the link itself: "
+    "no database, no account, optional AES-256 password encryption."
+)
+SEO_IMAGE = "https://raw.githubusercontent.com/lokendra-builds/urlpaste/main/assets/social-preview.png"
+
+# A link that carries a note is private content: give it a neutral title and keep it out of search engines.
+IS_NOTE_LINK = bool(st.query_params.get(PARAM))
+
 st.set_page_config(
-    page_title="urlpaste – Share notes and files as a link. Nothing is saved.",
+    page_title="Shared note | urlpaste" if IS_NOTE_LINK else SEO_TITLE,
     page_icon=str(ASSETS / "logo.png"),
     layout="wide",
     menu_items={
@@ -147,12 +158,125 @@ def nav_html() -> str:
     """
 
 
+FAQ = [
+    (
+        "Is my note stored anywhere?",
+        "No. There is no database and no file storage. When someone opens a link, the app decodes it "
+        "in memory to show it, and keeps nothing.",
+    ),
+    (
+        "Who can read my link?",
+        "Anyone who has the link, unless you set a password. Like any URL, links end up in browser "
+        "history and chat logs, and hosting providers may log them. Use a password for anything sensitive.",
+    ),
+    (
+        "How is urlpaste different from Pastebin?",
+        "Pastebin and similar sites keep your text on their servers and hand you a short ID. urlpaste keeps "
+        "nothing: the whole note is compressed into the link, so there is no copy to leak, expire, or take down.",
+    ),
+    (
+        "How big can a note be?",
+        "Links under 2,000 characters work almost everywhere. Larger links work when pasted between "
+        "browsers, but many chat apps cut them off. The meter under your link shows where you are.",
+    ),
+    (
+        "Can I delete a link after sharing it?",
+        "No. Whoever has the link has the content. That's the trade-off for storing nothing.",
+    ),
+    (
+        "Is urlpaste free and open source?",
+        "Yes. It is MIT licensed, written in Python, and free to use or self-host. "
+        "The source, a command-line tool, and the Python library are on GitHub.",
+    ),
+]
+
+
+def seo_script(page_url: str) -> str:
+    """JavaScript that fills in the <head> tags Streamlit has no setting for.
+
+    Streamlit serves one generic HTML shell, so the description, canonical URL, social-card tags and
+    structured data are added in the browser. Search engines that render JavaScript (Google, Bing) read
+    them. Only constants go in here, never visitor content.
+    """
+    if IS_NOTE_LINK:
+        config = {"robots": "noindex, nofollow"}
+    else:
+        app = {
+            "@type": "WebApplication",
+            "name": "urlpaste",
+            "url": page_url,
+            "description": SEO_DESCRIPTION,
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": True,
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": REPO_URL,
+            "image": SEO_IMAGE,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "author": {"@type": "Person", "name": "Lokendra Singh Rathore", "url": AUTHOR_URL},
+        }
+        faq = {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ
+            ],
+        }
+        config = {
+            "robots": "index, follow",
+            "canonical": page_url,
+            "meta": {
+                "description": SEO_DESCRIPTION,
+                "keywords": "pastebin alternative, no database pastebin, share notes as a link, "
+                "encrypted note sharing, url paste, private pastebin, share text online",
+                "author": "Lokendra Singh Rathore",
+                "twitter:card": "summary_large_image",
+                "twitter:title": SEO_TITLE,
+                "twitter:description": SEO_DESCRIPTION,
+                "twitter:image": SEO_IMAGE,
+            },
+            "og": {
+                "og:type": "website",
+                "og:site_name": "urlpaste",
+                "og:title": SEO_TITLE,
+                "og:description": SEO_DESCRIPTION,
+                "og:url": page_url,
+                "og:image": SEO_IMAGE,
+            },
+            "jsonld": {"@context": "https://schema.org", "@graph": [app, faq]},
+        }
+    data = json.dumps(config).replace("</", "<\\/")
+    return f"""
+    <script>
+    (function () {{
+      var c = {data}, head = document.head;
+      function upsert(selector, tag, attrs) {{
+        var el = head.querySelector(selector) || head.appendChild(document.createElement(tag));
+        Object.keys(attrs).forEach(function (k) {{ el.setAttribute(k, attrs[k]); }});
+        return el;
+      }}
+      document.documentElement.lang = "en";
+      upsert('meta[name="robots"]', "meta", {{ name: "robots", content: c.robots }});
+      Object.keys(c.meta || {{}}).forEach(function (n) {{
+        upsert('meta[name="' + n + '"]', "meta", {{ name: n, content: c.meta[n] }});
+      }});
+      Object.keys(c.og || {{}}).forEach(function (p) {{
+        upsert('meta[property="' + p + '"]', "meta", {{ property: p, content: c.og[p] }});
+      }});
+      if (c.canonical) upsert('link[rel="canonical"]', "link", {{ rel: "canonical", href: c.canonical }});
+      if (c.jsonld) upsert("script#up-jsonld", "script", {{ id: "up-jsonld", type: "application/ld+json" }}).textContent =
+        JSON.stringify(c.jsonld);
+    }})();
+    </script>
+    """
+
+
 HERO = """
 <div class="up-hero">
   <span class="up-eyebrow">Nothing is saved. Anywhere.</span>
   <h1>The link <em>is</em> the note.</h1>
-  <p>Write a note or upload a small file. urlpaste compresses it and packs it <strong>inside the link itself</strong>.
-     No database, no storage, no account. Whoever opens the link sees the note, and nothing is kept anywhere else.</p>
+  <p>urlpaste is a free, open-source pastebin alternative. Write a note or upload a small file, and it gets
+     compressed and packed <strong>inside the link itself</strong>. No database, no storage, no account.
+     Whoever opens the link sees the note, and nothing is kept anywhere else.</p>
 </div>
 """
 
@@ -288,27 +412,15 @@ def how_it_works() -> None:
     st.write("")
     st.subheader("Questions")
     left, right = st.columns(2, gap="large")
+    half = (len(FAQ) + 1) // 2
+    for column, items in ((left, FAQ[:half]), (right, FAQ[half:])):
+        with column:
+            for question, answer in items:
+                with st.expander(question):
+                    st.write(answer)
     with left:
-        with st.expander("Is my note stored anywhere?"):
-            st.write(
-                "No. There is no database and no file storage. When someone opens a link, the app decodes it "
-                "in memory to show it, and keeps nothing."
-            )
-        with st.expander("Who can read my link?"):
-            st.write(
-                "Anyone who has the link, unless you set a password. Like any URL, links end up in browser "
-                "history and chat logs, and hosting providers may log them. Use a password for anything sensitive."
-            )
         with st.expander("Can I use it from the terminal?"):
             st.code('pip install -r requirements.txt\necho "hello" | urlpaste encode', language="bash")
-    with right:
-        with st.expander("How big can a note be?"):
-            st.write(
-                "Links under 2,000 characters work almost everywhere. Larger links work when pasted between "
-                "browsers, but many chat apps cut them off. The meter under your link shows where you are."
-            )
-        with st.expander("Can I delete a link after sharing it?"):
-            st.write("No. Whoever has the link has the content. That's the trade-off for storing nothing.")
 
 
 # ---------- view ----------
@@ -368,7 +480,10 @@ def new_note_button() -> None:
 
 
 st.html(STYLES)
-st.html(nav_html())
+try:
+    st.html(nav_html() + seo_script(base_url()), unsafe_allow_javascript=True)
+except TypeError:  # older Streamlit: st.html cannot run scripts, so skip the head tags
+    st.html(nav_html())
 
 payload = st.query_params.get(PARAM)
 if payload:

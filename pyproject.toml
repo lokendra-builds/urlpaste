@@ -5,16 +5,30 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "urlpaste"
 version = "0.1.0"
-description = "Share notes and small files as a link. Nothing is saved anywhere: the link is the note."
+description = "Pastebin alternative with no database: share notes and small files as a link, with optional AES-256 encryption."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Lokendra Singh Rathore" }]
 requires-python = ">=3.10"
 dependencies = ["cryptography>=44"]
-keywords = ["pastebin", "pastebin-alternative", "privacy", "url", "notes", "encryption", "no-database"]
+keywords = [
+    "pastebin", "pastebin-alternative", "paste", "url", "url-encoding", "share-notes", "note-sharing",
+    "file-sharing", "privacy", "encryption", "aes-256", "no-database", "serverless", "streamlit", "cli",
+]
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Environment :: Console",
+    "Environment :: Web Environment",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Utilities",
     "Topic :: Communications :: File Sharing",
     "Topic :: Security :: Cryptography",
 ]
@@ -28,7 +42,9 @@ urlpaste = "urlpaste.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/lokendra-builds/urlpaste"
-Demo = "https://urlpaste.streamlit.app/"
+Repository = "https://github.com/lokendra-builds/urlpaste"
+Documentation = "https://github.com/lokendra-builds/urlpaste#readme"
+Issues = "https://github.com/lokendra-builds/urlpaste/issues"
 
 [tool.setuptools]
 packages = ["urlpaste"]

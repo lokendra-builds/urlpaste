@@ -78,3 +78,22 @@ def test_broken_link_shows_friendly_error():
     at = run_app({"n": "AAAA"})
     assert not at.exception
     assert "broken" in at.error[0].value
+
+
+def html_bodies(at) -> str:
+    return "\n".join(el.proto.body for el in at.get("html"))
+
+
+def test_create_page_has_search_engine_tags():
+    at = run_app()
+    body = html_bodies(at)
+    assert '"robots": "index, follow"' in body
+    assert "application/ld+json" in body and "FAQPage" in body
+    assert "How is urlpaste different from Pastebin?" in [e.label for e in at.expander]
+
+
+def test_note_links_are_kept_out_of_search_engines():
+    at = run_app({"n": encode(TextItem("private"))})
+    body = html_bodies(at)
+    assert '"robots": "noindex, nofollow"' in body
+    assert "FAQPage" not in body

@@ -1,35 +1,52 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.png">
+  <img src="assets/logo-wordmark-light.png" alt="urlpaste logo: open-source pastebin alternative with no database" width="300">
+</picture>
+
+# urlpaste: the pastebin alternative with no database
+
+**Share notes and files as a link. The whole note lives inside the URL, so nothing is saved anywhere.**
+
+<br />
+
+[![Star this repo](https://img.shields.io/github/stars/lokendra-builds/urlpaste?style=for-the-badge&logo=github&label=%E2%AD%90%20Star%20this%20repo&color=yellow)](https://github.com/lokendra-builds/urlpaste/stargazers)
+
+<br />
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+&nbsp;
+[![Built with Streamlit](https://img.shields.io/badge/built_with-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+&nbsp;
+[![AES-256-GCM](https://img.shields.io/badge/encryption-AES--256--GCM-5eead4?style=for-the-badge)](#how-the-encoding-and-encryption-work)
+&nbsp;
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
+&nbsp;
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](CONTRIBUTING.md)
+
+---
+
+urlpaste is a free, open-source way to share text, Markdown, code snippets, and small files without uploading them to anyone's server. It compresses your note, optionally encrypts it with a password, and packs it **inside the link itself**. No database, no storage, no account. It comes as a web app, a command-line tool, and a Python library.
+
+[Use cases](#what-you-can-share-with-urlpaste) | [Features](#features) | [Quick start](#quick-start-install-urlpaste) | [CLI](#share-notes-and-files-from-the-terminal-cli) | [How it works](#how-the-encoding-and-encryption-work) | [Self-host](#self-host-urlpaste-for-free-on-streamlit-cloud) | [FAQ](#faq)
+
+</div>
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.png">
-    <img src="assets/logo-wordmark-light.png" alt="urlpaste" width="300">
-  </picture>
-</p>
-
-# urlpaste: share notes and files as a link, with nothing saved anywhere
-
-> **The link is the note.** Write a note or upload a small file, and urlpaste packs the whole thing *inside the link*. No database, no storage, no account. Whoever opens the link sees the note, and nothing is kept anywhere else.
-
-[![CI](https://github.com/lokendra-builds/urlpaste/actions/workflows/ci.yml/badge.svg)](https://github.com/lokendra-builds/urlpaste/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-FF4B4B.svg)](https://streamlit.io/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
-**Live demo:** https://urlpaste.streamlit.app/
-
-<p align="center">
-  <img src="docs/screenshot.png" alt="urlpaste: write a note on the left, get a link that contains it on the right" width="900">
+  <img src="docs/screenshot.png" alt="urlpaste web app: write a note on the left and get a shareable link that contains the whole note on the right" width="900">
 </p>
 
 ---
 
-## What the app does
+## Why a pastebin with no database?
 
-Normally, sharing a note means uploading it somewhere: a pastebin, a Google Doc, a chat app. That service keeps a copy, often forever.
+Sharing a note usually means uploading it somewhere: Pastebin, a GitHub Gist, a Google Doc, a chat app. That service keeps a copy, often forever, and you have to trust it not to leak, scan, or delete it.
 
 urlpaste works differently. It **turns your note into the link itself**:
 
 ```
-https://urlpaste.streamlit.app/?n=AWNgYOCpVspWslIqSa0oUar1SM3JyVdUCMnILFYoz8jPSVXIyy9JVcjJLEstVsjMUyjJAHHysvUA
+https://your-app.streamlit.app/?n=AWNgYOCpVspWslIqSa0oUar1SM3JyVdUCMnILFYoz8jPSVXIyy9JVcjJLEstVsjMUyjJAHHysvUA
                                └──────────────────── this part IS the note ────────────────────┘
 ```
 
@@ -38,6 +55,30 @@ https://urlpaste.streamlit.app/?n=AWNgYOCpVspWslIqSa0oUar1SM3JyVdUCMnILFYoz8jPSV
 3. They open it, and the app decodes the note from the link and shows it.
 
 There is no database and no file storage. The link is the only copy of your note.
+
+## urlpaste vs Pastebin, GitHub Gist, and PrivateBin
+
+| | urlpaste | Pastebin | GitHub Gist | PrivateBin |
+|---|---|---|---|---|
+| Where your note lives | Inside the link | Their servers | GitHub's servers | The host's server (encrypted) |
+| Database needed | No | Yes | Yes | Yes |
+| Account needed | No | For some features | Yes | No |
+| Password encryption | Yes, AES-256-GCM | No | No | Yes |
+| Files as well as text | Yes, up to 1 MB | No | Text files only | Optional |
+| Can be taken down or expire | No, the link is the data | Yes | Yes | Yes |
+| CLI and Python library | Yes | Third-party | `gh gist` | Third-party |
+| Best for | Short notes, snippets, small files | Long public pastes | Code you want to keep | Large private pastes |
+
+The trade-off is size. A link can only hold so much, so urlpaste suits notes, snippets, and small files. See [Limits](#link-length-limits).
+
+## What you can share with urlpaste
+
+- **Code snippets and stack traces.** Paste an error log or a function and send the link in Slack, Discord, or a GitHub issue.
+- **Config files.** Send a `docker-compose.yml`, `.toml`, or `nginx.conf` to a teammate as one link.
+- **Passwords and API keys, encrypted.** Lock the note with a password and send the password through a different app. Nothing sits on a server waiting to leak.
+- **Markdown notes.** Meeting notes, checklists, and short docs open fully rendered, tables included.
+- **Small files.** Screenshots, PDFs, and other files up to 1 MB, with a download button on the other end.
+- **Notes from the terminal.** Pipe command output straight into a link: `kubectl logs my-pod | urlpaste encode`.
 
 ## Features
 
@@ -51,7 +92,7 @@ There is no database and no file storage. The link is the only copy of your note
 | 💻 **CLI included** | `urlpaste encode notes.md` prints a link, and `urlpaste decode <link>` opens one, straight from the terminal. |
 | 🛡️ **Safe to open** | HTML in Markdown is escaped, tampered links are rejected, and "zip bomb" links are refused. |
 
-## Screenshots
+## Screenshots: notes, encrypted links, and file sharing
 
 The screenshot at the top shows the create page. Here's the rest of the app:
 
@@ -60,31 +101,31 @@ The screenshot at the top shows the create page. Here's the rest of the app:
     <td width="50%" valign="top">
       <b>Open a note</b><br>
       <sub>Markdown is rendered, including tables and quotes. Nothing is stored.</sub><br><br>
-      <img src="docs/view-note.png" alt="An opened Markdown note decoded from the link">
+      <img src="docs/view-note.png" alt="urlpaste showing a Markdown note decoded from the link, with tables and quotes rendered">
     </td>
     <td width="50%" valign="top">
       <b>Password-protected links</b><br>
       <sub>Encrypted notes ask for the password before anything is shown.</sub><br><br>
-      <img src="docs/password.png" alt="Password unlock screen">
+      <img src="docs/password.png" alt="urlpaste password screen for an AES-256 encrypted note link">
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <b>Share small files</b><br>
       <sub>Images get a preview, and every file gets a download button.</sub><br><br>
-      <img src="docs/view-file.png" alt="A shared image file with preview and download button">
+      <img src="docs/view-file.png" alt="urlpaste showing a shared image file with a preview and download button">
     </td>
     <td width="50%" valign="top">
       <b>How it works</b><br>
       <sub>A step-by-step timeline and FAQ, right in the app.</sub><br><br>
-      <img src="docs/how-it-works.png" alt="How it works timeline, FAQ and footer">
+      <img src="docs/how-it-works.png" alt="urlpaste how-it-works timeline: pack, compress, encrypt, encode">
     </td>
   </tr>
 </table>
 
 ---
 
-## Setup
+## Quick start: install urlpaste
 
 **Requirements:** Python 3.10 or newer, and Git.
 
@@ -101,7 +142,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Run the web app
+## Run the note-sharing web app
 
 ```bash
 streamlit run streamlit_app.py
@@ -114,7 +155,7 @@ Open **http://localhost:8501** in your browser.
 
 To use a different port: `streamlit run streamlit_app.py --server.port 8080`
 
-## Use the CLI
+## Share notes and files from the terminal (CLI)
 
 Installing `requirements.txt` also installs the `urlpaste` command:
 
@@ -132,13 +173,13 @@ urlpaste encode diagram.png
 urlpaste encode secrets.txt --text --password
 
 # Open a link: prints text, or saves a file with its original name
-urlpaste decode "https://urlpaste.streamlit.app/?n=AW…"
-urlpaste decode "https://urlpaste.streamlit.app/?n=AW…" -o copy.png
+urlpaste decode "http://localhost:8501/?n=AW…"
+urlpaste decode "http://localhost:8501/?n=AW…" -o copy.png
 ```
 
 Run `urlpaste --help` or `urlpaste encode --help` for all options.
 
-## Use it as a Python library
+## Encode and decode links in Python
 
 ```python
 from urlpaste import TextItem, FileItem, make_link, decode, payload_from_link
@@ -179,7 +220,7 @@ You can change the theme (switch `base` to `"light"`, or change the colors) or t
 ### Link base URL
 
 - **Web app:** links automatically point to wherever the app is running (localhost, or your deployed URL). There's nothing to configure.
-- **CLI:** links point to the public demo by default. If you deploy your own copy, pass your URL:
+- **CLI:** links point to your local app (`http://localhost:8501/`) by default. If you deploy your own copy, pass its URL:
 
   ```bash
   urlpaste encode notes.txt --base-url https://your-app.streamlit.app/
@@ -191,7 +232,7 @@ You can change the theme (switch `base` to `"light"`, or change the colors) or t
 
 None needed. urlpaste has no API keys, database, or `.env` file. (`.env` and `.streamlit/secrets.toml` are gitignored anyway, in case you add any.)
 
-## Deploy your own (free)
+## Self-host urlpaste for free on Streamlit Cloud
 
 1. Fork this repo on GitHub.
 2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
@@ -208,7 +249,7 @@ pytest -q
 ```
 
 ```
-40 passed
+42 passed
 ```
 
 There are three test suites:
@@ -217,11 +258,9 @@ There are three test suites:
 |---|---|
 | `tests/test_codec.py` | Round-trips (Unicode, Hindi, emoji, binary), encryption, wrong password, tampered/truncated links, zip bombs, link parsing |
 | `tests/test_cli.py` | encode/decode from stdin and files, password prompts, overwrite protection, size limits |
-| `tests/test_app.py` | The real Streamlit app via `AppTest`: create a link, open it, unlock it, wrong password, broken link, HTML escaping |
+| `tests/test_app.py` | The real Streamlit app via `AppTest`: create a link, open it, unlock it, wrong password, broken link, HTML escaping, search-engine tags |
 
-CI runs all of them on Python 3.10, 3.12, and 3.13 for every push.
-
-## How it works
+## How the encoding and encryption work
 
 ```mermaid
 flowchart LR
@@ -252,7 +291,7 @@ urlpaste/
 │   ├── codec.py           # encode/decode: pack, compress, encrypt, base64url
 │   ├── cli.py             # `urlpaste` command
 │   └── limits.py          # link-length guidance
-├── assets/                # logo (SVG source + PNG renders)
+├── assets/                # logo (SVG source + PNG renders) and social preview image
 ├── docs/                  # screenshots for this README
 ├── tests/                 # pytest: codec, CLI, and Streamlit app tests
 ├── .streamlit/config.toml # Streamlit settings
@@ -260,13 +299,14 @@ urlpaste/
 └── requirements.txt       # everything needed to run, test, and deploy
 ```
 
-## Privacy, honestly
+## Privacy and security, honestly
 
 - **Nothing is stored.** There is no database or file storage. When a link is opened, the app decodes it in memory, shows it, and keeps nothing.
 - **The link travels like any URL.** It's sent to the server that runs the app, and hosting providers may log visited URLs. Links also end up in browser history and chat logs. **Use a password for anything sensitive.** Encrypted links are unreadable without it.
 - **You can't delete a shared link.** Whoever has the link has the content. That's the trade-off for storing nothing.
+- **Shared notes stay out of search engines.** Pages opened from a note link are marked `noindex`, so a link posted in public doesn't put your note in Google.
 
-## Limits
+## Link length limits
 
 | Link length | What to expect |
 |---|---|
@@ -277,6 +317,44 @@ urlpaste/
 
 It's built for notes, snippets, and small files, not big uploads.
 
+## FAQ
+
+### Is urlpaste a Pastebin alternative?
+
+Yes, for short content. Pastebin stores your text and gives you a short ID. urlpaste stores nothing and puts the text in the link, so there is no copy to leak, expire, or take down.
+
+### Is urlpaste end-to-end encrypted?
+
+The CLI is. `urlpaste encode --password` encrypts on your machine and `urlpaste decode` decrypts on the other person's machine, so the plaintext never leaves either computer. The web app is a Streamlit app, which runs Python on the server, so a password-protected note is decrypted in that server's memory when someone unlocks it. Nothing is saved, but if you don't trust the host, self-host it or use the CLI.
+
+### How is urlpaste different from PrivateBin or 0bin?
+
+PrivateBin and 0bin encrypt in the browser, but they still store the encrypted paste on a server, so it needs a database or disk and an expiry policy. urlpaste stores nothing: the link carries the data. That means no server can lose or delete your note, but it also means notes must be small enough to fit in a URL.
+
+### Can I open a link without the web app?
+
+Yes. `urlpaste decode "<link>"` reads the note straight from the link on your own computer. It doesn't contact the server, so a link still opens even if the site that made it goes offline.
+
+### Is my note stored on a server?
+
+No. There is no database and no file storage. The server decodes the link in memory to show the note, then forgets it.
+
+### How do I share a password-protected note?
+
+Type a password when you create the link. The note is encrypted with AES-256-GCM using a key derived from your password (PBKDF2-SHA-256, 600,000 rounds). Send the password through a different channel than the link.
+
+### How much text fits in a link?
+
+About a page of plain text stays under 2,000 characters after compression, which works almost everywhere. Bigger notes and files up to 1 MB work between browsers, but many chat apps cut long links.
+
+### Can I self-host it?
+
+Yes. It's one Streamlit app with no database, so it runs free on Streamlit Community Cloud or anywhere Python runs. See [Self-host urlpaste](#self-host-urlpaste-for-free-on-streamlit-cloud).
+
+### Is it free and open source?
+
+Yes. urlpaste is MIT licensed.
+
 ## Roadmap
 
 - [ ] QR code for short links
@@ -286,16 +364,22 @@ It's built for notes, snippets, and small files, not big uploads.
 
 ## Contributing
 
-Issues and PRs are welcome. Add a test for any change, and run `pytest -q` before opening a PR.
-
-## Author
-
-**Lokendra Singh Rathore**, building production agentic AI systems with Python, Django, Temporal, and LangGraph.
-
-- GitHub: [@lokendra-builds](https://github.com/lokendra-builds)
-
-If urlpaste is useful to you, a ⭐ on the repo helps others find it.
+Issues and PRs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The short version: add a test for any change, and run `pytest -q` before opening a PR.
 
 ## License
 
 [MIT](LICENSE) © Lokendra Singh Rathore
+
+---
+
+<div align="center">
+
+Built by [Lokendra Singh Rathore](https://github.com/lokendra-builds), who builds production agentic AI systems with Python, Django, Temporal, and LangGraph.
+
+<br />
+
+**If urlpaste is useful to you, a star helps other people find it:**
+
+[![Star this repo](https://img.shields.io/github/stars/lokendra-builds/urlpaste?style=for-the-badge&logo=github&label=%E2%AD%90%20Star%20this%20repo&color=yellow)](https://github.com/lokendra-builds/urlpaste/stargazers)
+
+</div>
